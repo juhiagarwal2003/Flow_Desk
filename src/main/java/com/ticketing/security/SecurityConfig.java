@@ -31,10 +31,10 @@ public class SecurityConfig {
     private final JwtAuthenticationEntryPoint jwtAuthenticationEntryPoint;
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    //@Bean
-    //public PasswordEncoder passwordEncoder() {
-     //   return new BCryptPasswordEncoder();
-    //}
+    // @Bean
+    // public PasswordEncoder passwordEncoder() {
+    // return new BCryptPasswordEncoder();
+    // }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -65,9 +65,8 @@ public class SecurityConfig {
         return config.getAuthenticationManager();
     }
 
-
     private static final String[] WHITE_LIST_URLs = {
-            "/api/auth/**",
+            "/api/auth/login",
             "/api/health",
             "/api-docs/**",
             "/v3/api-docs/**",
@@ -76,52 +75,50 @@ public class SecurityConfig {
             "/swagger-ui.html"
     };
 
-
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
-            .csrf(csrf -> csrf.disable())
-            .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthenticationEntryPoint))
-            .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-            .authorizeHttpRequests(authz -> authz
-                // Public endpoints
-                .requestMatchers(WHITE_LIST_URLs).permitAll()
-                .requestMatchers("/api/auth/login").permitAll()
-                .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
-                
-                // User management - Admin only
-                .requestMatchers("/api/users/**").hasRole("ADMIN")
-                
-                // Ticket endpoints - All authenticated users
-                .requestMatchers("/api/tickets/my").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
-                .requestMatchers("/api/tickets/assigned").hasAnyRole("SUPPORT_AGENT", "ADMIN")
-                .requestMatchers(HttpMethod.GET, "/api/tickets").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.POST, "/api/tickets").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
-                .requestMatchers(HttpMethod.GET, "/api/tickets/*").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/tickets/*/assign").hasAnyRole("SUPPORT_AGENT", "ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/tickets/*/force-assign").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/tickets/*/force-close").hasRole("ADMIN")
-                .requestMatchers(HttpMethod.PUT, "/api/tickets/**").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
-                
-                // Comments - All authenticated users
-                .requestMatchers("/api/tickets/*/comments/**").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
-                
-                // Attachments - All authenticated users
-                .requestMatchers("/api/tickets/*/attachments/**").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
-                .requestMatchers("/api/attachments/**").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
-                
-                // Ratings - All authenticated users
-                .requestMatchers("/api/tickets/*/rating/**").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
-                
-                // Dashboard - All authenticated users
-                .requestMatchers("/api/dashboard/**").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
-                
-                // Search - All authenticated users
-                .requestMatchers("/api/search/**").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
-                
-                // All other endpoints require authentication
-                .anyRequest().authenticated()
-            );
+                .csrf(csrf -> csrf.disable())
+                .exceptionHandling(ex -> ex.authenticationEntryPoint(jwtAuthenticationEntryPoint))
+                .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+                .authorizeHttpRequests(authz -> authz
+                        // Public endpoints
+                        .requestMatchers(WHITE_LIST_URLs).permitAll()
+                        .requestMatchers("/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+
+                        // User management - Admin only
+                        .requestMatchers("/api/users/**").hasRole("ADMIN")
+
+                        // Ticket endpoints - All authenticated users
+                        .requestMatchers("/api/tickets/my").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
+                        .requestMatchers("/api/tickets/assigned").hasAnyRole("SUPPORT_AGENT", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/tickets").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/tickets").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/tickets/*").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/tickets/*/assign").hasAnyRole("SUPPORT_AGENT", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/tickets/*/force-assign").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/tickets/*/force-close").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/tickets/**").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
+
+                        // Comments - All authenticated users
+                        .requestMatchers("/api/tickets/*/comments/**").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
+
+                        // Attachments - All authenticated users
+                        .requestMatchers("/api/tickets/*/attachments/**").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
+                        .requestMatchers("/api/attachments/**").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
+
+                        // Ratings - All authenticated users
+                        .requestMatchers("/api/tickets/*/ratings/**").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
+
+                        // Dashboard - All authenticated users
+                        .requestMatchers("/api/dashboard/**").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
+
+                        // Search - All authenticated users
+                        .requestMatchers("/api/search/**").hasAnyRole("USER", "SUPPORT_AGENT", "ADMIN")
+
+                        // All other endpoints require authentication
+                        .anyRequest().authenticated());
 
         http.authenticationProvider(authenticationProvider());
         http.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
@@ -132,11 +129,12 @@ public class SecurityConfig {
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOriginPatterns(Arrays.asList("http://localhost:3000", "https://*.vercel.app"));
+        configuration.setAllowedOriginPatterns(
+                Arrays.asList("http://localhost:8081", "http://localhost:3000", "https://*.vercel.app"));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With"));
         configuration.setAllowCredentials(true);
-        
+
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/api/**", configuration);
         return source;

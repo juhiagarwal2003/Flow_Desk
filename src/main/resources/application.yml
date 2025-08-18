@@ -39,7 +39,7 @@ app:
     upload-dir: ${FILE_UPLOAD_DIR:./uploads}
     max-size: ${FILE_MAX_SIZE:10485760} # 10MB
 
-# Server configuration  
+# Server configuration
 server:
   port: 8080
 
@@ -66,10 +66,11 @@ springdoc:
 cors:
   allowed-origins:
     - http://localhost:3000
+    - http://localhost:8081
     - https://your-frontend-domain.com
-  allowed-methods: 
+  allowed-methods:
     - GET
-    - POST  
+    - POST
     - PUT
     - DELETE
     - OPTIONS
